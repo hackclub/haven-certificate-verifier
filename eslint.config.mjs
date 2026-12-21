@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Bun backend has its own tooling.
+    "backend/**",
   ]),
 ]);
 
