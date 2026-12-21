@@ -2,9 +2,16 @@
 
 A small API that answers one question: **is this person a trusted organizer for Haven?**
 
-Someone types the name printed on their trusted organizer certificate, and the API checks it against the trusted organizer list in Airtable.
+Someone types the name printed on their trusted organizer certificate, and the API checks it against Haven's Airtable base.
 
-This repo is the backend only. Build any frontend you like on top of it.
+## Who counts as a trusted organizer
+
+Someone is verified if either:
+
+1. their **Users** record has **Is Trusted Organizer** ticked (event PoCs, plus anyone flagged by hand), or
+2. they **organized a qualifying event**: an **Active** event whose PoC is a trusted organizer. Every organizer of those events got a certificate. "Organizer" means an Attendees row with Role = Organizer that isn't soft deleted, the same rule as the Organizers field on Events.
+
+So to add a new batch, tick **Is Trusted Organizer** on each event's PoC. Their co-organizers are covered automatically. The tables and fields used are listed in `src/airtable/schema.ts`.
 
 ## Quick start
 
@@ -30,7 +37,7 @@ You don't need Airtable access to work on the code: `bun test` runs against a fa
 
 | Status | Body | Meaning |
 | --- | --- | --- |
-| 200 | `{ "verified": true, "name": "Ada Lovelace" }` | On the list. `name` is how it's written on the certificate. |
+| 200 | `{ "verified": true, "name": "Ada Lovelace" }` | A trusted organizer. `name` is how it's stored in Airtable (sometimes all lowercase). |
 | 200 | `{ "verified": false }` | Not on the list. |
 | 400 | `{ "error": "..." }` | Missing, too short (under 2) or too long (over 100 characters) name. |
 | 429 | `{ "error": "..." }` | This visitor made too many lookups. Wait `Retry-After` seconds. |
@@ -51,10 +58,10 @@ Airtable allows **5 requests per second per base**. Go over and it answers `429`
 
 1. **One shared queue** (`src/airtable/rateLimiter.ts`). Every Airtable request waits for a slot, 4 per second by default. If more than `AIRTABLE_MAX_QUEUE` lookups are waiting, new ones get a `503` right away instead of piling up.
 2. **30-second cooldown.** If a `429` still happens (say another app uses the same base), the verifier stops calling Airtable for 30 seconds and answers `503` with `Retry-After`.
-3. **Cache** (`src/cache.ts`). Answers are reused for a while (10 minutes for "verified", 1 minute for "not found"), and identical lookups that arrive together share one request.
+3. **Cache** (`src/cache.ts`). Answers are reused for a while (10 minutes for "verified", 1 minute for "not found"), and identical lookups that arrive together share the same requests. A lookup costs 1 Airtable request for a flagged user and 2 or 3 for everyone else.
 4. **Per-visitor limit** (`src/clientLimit.ts`). 10 lookups per minute per IP by default, so one person can't use up the budget or guess names in bulk.
 
-Each lookup asks Airtable for one record and only the name field, so no emails or other personal data ever leave Airtable.
+Each lookup asks Airtable only for names, flags and event links (never emails or other personal data), and the verifier checks every flag again itself.
 
 ## Configuration
 
@@ -64,8 +71,6 @@ Everything is set with environment variables. `.env.example` lists them all with
 | --- | --- |
 | `AIRTABLE_TOKEN` | Personal access token with the `data.records:read` scope, limited to the Haven base |
 | `AIRTABLE_BASE_ID` | Base ID (`app...`) |
-| `AIRTABLE_TABLE` | Table name or ID (`tbl...`) |
-| `AIRTABLE_NAME_FIELDS` | Field(s) that make up the name on the certificate, joined with spaces (e.g. `First Name,Last Name`) |
 
 ## Project layout
 
@@ -73,7 +78,8 @@ Everything is set with environment variables. `.env.example` lists them all with
 src/
   index.ts              starts the server
   app.ts                HTTP routes and error responses
-  verifier.ts           name cleanup, matching, caching
+  verifier.ts           name cleanup, the two rules above, caching
+  airtable/schema.ts    which Airtable tables and fields are read
   airtable/client.ts    Airtable requests, 429 and error handling
   airtable/rateLimiter.ts  the request queue
   cache.ts              in-memory cache with expiry
@@ -97,7 +103,7 @@ The cache and the per-visitor limit live in memory, so run **one** instance. Sev
 
 ## Ideas for contributors
 
-- A frontend: a single page with a name box and a clear yes/no.
+- Connect the Next.js frontend in the repo root: `lib/verify-id.ts` is still a stub, and it could call `/api/verify` with a name.
 - Shared limits and cache in Redis, to run more than one instance.
 - Verify by certificate ID or QR code as well as by name.
 - Structured logs and simple metrics (lookups, cache hits, 429s).

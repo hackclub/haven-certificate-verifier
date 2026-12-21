@@ -11,11 +11,7 @@ const config = loadConfig();
 
 const limiter = new RateLimiter(config.airtable.requestsPerSecond, config.airtable.maxQueue);
 const airtable = new AirtableClient(config.airtable, limiter);
-const verifier = new Verifier(airtable, {
-  nameFields: config.airtable.nameFields,
-  extraFilter: config.airtable.extraFilter,
-  ...config.cache,
-});
+const verifier = new Verifier(airtable, config.cache);
 const clientLimiter = new ClientLimiter(config.clientLimit.max, config.clientLimit.windowMs);
 const handle = createApp({ verifier, clientLimiter, corsOrigin: config.corsOrigin });
 

@@ -4,7 +4,7 @@ import { ClientLimiter } from "../src/clientLimit";
 import { fakeAirtable, makeVerifier } from "./helpers";
 
 function app(opts: { limit?: number; status?: number } = {}) {
-  const { verifier } = makeVerifier(fakeAirtable(["Ada Lovelace"], { status: opts.status }).fetch);
+  const { verifier } = makeVerifier(fakeAirtable({ users: [{ first: "Ada", last: "Lovelace", trusted: true }] }, { status: opts.status }).fetch);
   return createApp({
     verifier,
     clientLimiter: new ClientLimiter(opts.limit ?? 10, 60_000),

@@ -8,9 +8,6 @@ export interface Config {
   airtable: {
     token: string;
     baseId: string;
-    table: string; // table name or ID (tbl...)
-    nameFields: string[]; // field(s) that, joined with spaces, give the name on the certificate
-    extraFilter?: string; // optional formula, e.g. {Status} = "Active"
     requestsPerSecond: number; // Airtable allows 5/s per base; stay under it
     maxQueue: number; // lookups allowed to wait for a slot before we answer 503
     timeoutMs: number;
@@ -53,12 +50,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     airtable: {
       token: required(env, "AIRTABLE_TOKEN"),
       baseId: required(env, "AIRTABLE_BASE_ID"),
-      table: required(env, "AIRTABLE_TABLE"),
-      nameFields: required(env, "AIRTABLE_NAME_FIELDS")
-        .split(",")
-        .map((f) => f.trim())
-        .filter(Boolean),
-      extraFilter: env.AIRTABLE_EXTRA_FILTER?.trim() || undefined,
       requestsPerSecond: Math.min(num(env, "AIRTABLE_REQUESTS_PER_SECOND", 4), 5),
       maxQueue: num(env, "AIRTABLE_MAX_QUEUE", 50),
       timeoutMs: num(env, "AIRTABLE_TIMEOUT_MS", 10_000),

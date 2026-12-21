@@ -22,13 +22,17 @@ export class AirtableConfigError extends Error {}
 export interface AirtableOptions {
   token: string;
   baseId: string;
-  table: string;
   timeoutMs: number;
   fetch?: typeof fetch; // swappable for tests
 }
 
+export interface AirtableRecord {
+  id: string;
+  fields: Record<string, unknown>;
+}
+
 interface ListResponse {
-  records: { id: string; fields: Record<string, unknown> }[];
+  records: AirtableRecord[];
 }
 
 export class AirtableClient {
@@ -42,17 +46,17 @@ export class AirtableClient {
   }
 
   /**
-   * Return the fields of up to `maxRecords` records matching `formula`,
+   * Return up to `maxRecords` records of `table` matching `formula`,
    * fetching only `fields` (so we never pull emails or other personal data).
    */
-  async find(formula: string, fields: string[], maxRecords = 1): Promise<Record<string, unknown>[]> {
+  async find(table: string, formula: string, fields: string[], maxRecords = 1): Promise<AirtableRecord[]> {
     // If Airtable told us to back off, fail fast instead of piling up requests.
     const paused = this.limiter.pausedFor();
     if (paused > 0) {
       throw new AirtableUnavailableError("Airtable rate limit cooldown", Math.ceil(paused / 1000));
     }
 
-    const url = new URL(`${AIRTABLE_API}/${this.options.baseId}/${encodeURIComponent(this.options.table)}`);
+    const url = new URL(`${AIRTABLE_API}/${this.options.baseId}/${encodeURIComponent(table)}`);
     url.searchParams.set("filterByFormula", formula);
     url.searchParams.set("maxRecords", String(maxRecords));
     url.searchParams.set("pageSize", String(maxRecords));
@@ -61,7 +65,7 @@ export class AirtableClient {
     return this.limiter.schedule(() => this.request(url, 1));
   }
 
-  private async request(url: URL, retriesLeft: number): Promise<Record<string, unknown>[]> {
+  private async request(url: URL, retriesLeft: number): Promise<AirtableRecord[]> {
     let res: Response;
     try {
       res = await this.fetch(url, {
@@ -74,7 +78,7 @@ export class AirtableClient {
 
     if (res.ok) {
       const body = (await res.json()) as ListResponse;
-      return body.records.map((record) => record.fields);
+      return body.records;
     }
 
     if (res.status === 429) {
