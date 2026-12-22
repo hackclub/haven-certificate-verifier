@@ -1,5 +1,6 @@
 import {verifyByName} from "@/lib/verify-certificate";
 import Link from "next/link";
+import { getLinkedInCertificateUrl } from "@/lib/linkedin";
 
 export default async function VerifyPage({searchParams,}:
 { searchParams: Promise<{ name?: string }> }) {
@@ -13,7 +14,7 @@ export default async function VerifyPage({searchParams,}:
     const result = await verifyByName(name)
 
     return (
-        <main className="px-4 pt-12 sm:px-12">
+        <main className="min-h-dvh px-4 pt-12 sm:px-12">
             <div className="max-w-3xl">
                 <hc-heading level={1} className="block text-left">
                     Name: {name}
@@ -46,17 +47,37 @@ function VerifiedDescription({ name }: { name: string }) {
 }
 
 function Verified({name}:{name: string}){
+
+    const url = getLinkedInCertificateUrl({
+        //certId: name,
+        certUrl: `https://verifier.haven.hackclub.com//verify?name=${encodeURIComponent(name)}`,
+        issueYear: 2026,
+        issueMonth: 12,
+    });
+
     return(
-        <hc-callout tone="tip" heading={`Trusted Organizer status verified!`}>
-            We certify that {" "}
-            <hc-gradient-text>{name}</hc-gradient-text>
-            {" "} is a Trusted Organizer within the Hack Club community.
-        </hc-callout>
+        <div>
+            <hc-callout tone="tip" heading={`Trusted Organizer status verified!`}>
+                We certify that {" "}
+                <hc-gradient-text>{name}</hc-gradient-text>
+                {" "} is a Trusted Organizer within the Hack Club community.
+            </hc-callout>
+            <hc-wave className="mt-12 sm:mt-16" fill="transparent" line></hc-wave>
+
+            <hc-button href={url} target="_blank" className="linkedin-button">
+                <hc-icon slot="start" glyph="linkedin" size="24"></hc-icon>
+                Add to LinkedIn
+            </hc-button>
+            {/*<p className="hc-lead">If you want to add this certificate to linkedin, click {" "}*/}
+            {/*    <Link href={url} target="_blank" rel="noopener noreferrer">here</Link>*/}
+            {/*</p>*/}
+        </div>
+
     )
 }
 
-function Unverified({ name }: { name: string }) {
-    return(
+function Unverified({name}: { name: string }) {
+    return (
         <hc-callout tone="danger" heading={`${name} is not a Trusted Organizer`}>
             <hc-gradient-text>{name}</hc-gradient-text> is not in our system.
             If you think that this was a mistake, contact {" "}

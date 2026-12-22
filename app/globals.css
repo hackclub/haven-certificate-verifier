@@ -51,6 +51,17 @@ html::-webkit-scrollbar {
   line-height: 1.15;
 }
 
+.linkedin-button::part(control) {
+  background: #0a66c2;
+  color: #ffffff;
+}
+
+.linkedin-button::part(control):hover {
+  background: #004182;
+  color: #ffffff;
+  border-color: #004182;
+}
+
 .compact-footer {
   width: 100%;
   zoom: 0.75;
