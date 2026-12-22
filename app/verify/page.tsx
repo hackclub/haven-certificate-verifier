@@ -1,5 +1,6 @@
-import {verifyByName} from "@/lib/verify-certificate";
+import {InvalidVerificationNameError, VerificationUnavailableError, verifyByName} from "@/lib/verify-certificate";
 import Link from "next/link";
+import { io } from "next/cache";
 import { getLinkedInCertificateUrl } from "@/lib/linkedin";
 
 export default async function VerifyPage({searchParams,}:
@@ -7,11 +8,20 @@ export default async function VerifyPage({searchParams,}:
 
     const { name } = await searchParams
 
-    if (name == null) {
+    if (typeof name !== "string") {
         return <p>Missing name.</p>
     }
 
-    const result = await verifyByName(name)
+    await io()
+    let result: boolean
+    try {
+        result = await verifyByName(name)
+    } catch (error) {
+        if (error instanceof InvalidVerificationNameError || error instanceof VerificationUnavailableError) {
+            return <p>{error.message}</p>
+        }
+        throw error
+    }
 
     return (
         <main className="min-h-dvh px-4 pt-12 sm:px-12">
