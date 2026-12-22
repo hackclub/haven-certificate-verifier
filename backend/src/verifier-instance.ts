@@ -3,22 +3,32 @@ import { RateLimiter } from "./airtable/rateLimiter";
 import { loadConfig } from "./config";
 import { normalizeName, validateName, Verifier } from "./verifier";
 
-const config = loadConfig();
-const { token, baseId } = config.airtable;
+let instance: Pick<Verifier, "verify"> | undefined;
 
-if (!token && process.env.NODE_ENV === "production") {
-  throw new Error("AIRTABLE_TOKEN and AIRTABLE_BASE_ID are required in production");
-}
+export const verifier: Pick<Verifier, "verify"> = {
+  async verify(name) {
+    if (!instance) {
+      const config = loadConfig();
+      const { token, baseId } = config.airtable;
 
-export const verifier: Pick<Verifier, "verify"> = token && baseId
-  ? new Verifier(
-      new AirtableClient(
-        { token, baseId, timeoutMs: config.airtable.timeoutMs },
-        new RateLimiter(config.airtable.requestsPerSecond, config.airtable.maxQueue),
-      ),
-      config.cache,
-    )
-  : createMockVerifier(process.env.DEV_VERIFIED_NAMES);
+      if (!token && process.env.NODE_ENV === "production") {
+        throw new Error("AIRTABLE_TOKEN and AIRTABLE_BASE_ID are required in production");
+      }
+
+      instance = token && baseId
+        ? new Verifier(
+            new AirtableClient(
+              { token, baseId, timeoutMs: config.airtable.timeoutMs },
+              new RateLimiter(config.airtable.requestsPerSecond, config.airtable.maxQueue),
+            ),
+            config.cache,
+          )
+        : createMockVerifier(process.env.DEV_VERIFIED_NAMES);
+    }
+
+    return instance.verify(name);
+  },
+};
 
 function createMockVerifier(names: string | undefined): Pick<Verifier, "verify"> {
   const verifiedNames = new Set(
