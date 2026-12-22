@@ -57,7 +57,7 @@ function Verified({name}:{name: string}){
 
     return(
         <div>
-            <hc-callout tone="tip" heading={`Trusted Organizer status verified!`}>
+            <hc-callout tone="tip" icon={"badge-check"} heading={`Trusted Organizer status verified!`}>
                 We certify that {" "}
                 <hc-gradient-text>{name}</hc-gradient-text>
                 {" "} is a Trusted Organizer within the Hack Club community.
