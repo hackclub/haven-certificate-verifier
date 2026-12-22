@@ -1,13 +1,25 @@
 import {verifyByName} from "@/lib/verify-certificate";
 import Link from "next/link";
+import { Suspense } from "react";
+import Loading from "./loading";
 import { getLinkedInCertificateUrl } from "@/lib/linkedin";
 
-export default async function VerifyPage({searchParams,}:
-{ searchParams: Promise<{ name?: string }> }) {
+type VerifyPageProps = {
+    searchParams: Promise<{ name?: string | string[] }>
+}
 
+export default function VerifyPage({ searchParams }: VerifyPageProps) {
+    return (
+        <Suspense fallback={<Loading />}>
+            <VerificationResult searchParams={searchParams} />
+        </Suspense>
+    )
+}
+
+async function VerificationResult({ searchParams }: VerifyPageProps) {
     const { name } = await searchParams
 
-    if (name == null) {
+    if (typeof name !== "string") {
         return <p>Missing name.</p>
     }
 
