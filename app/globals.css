@@ -25,6 +25,14 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
 .certificate-layout {
   padding-block: clamp(3rem, 9vh, 7rem) 2rem;
 }
@@ -41,4 +49,22 @@ body {
 .hero-title::part(heading) {
   font-size: inherit;
   line-height: 1.15;
+}
+
+.compact-footer {
+  width: 100%;
+  zoom: 0.75;
+  --hc-max-width: 100%;
+}
+
+.compact-footer::part(footer) {
+  background: transparent;
+  padding: 1rem 1.5rem;
+  text-align: left;
+}
+
+@media (min-width: 40rem) {
+  .compact-footer::part(footer) {
+    padding-inline: 4rem;
+  }
 }

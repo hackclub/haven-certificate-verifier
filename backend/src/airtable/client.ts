@@ -89,7 +89,7 @@ export class AirtableClient {
     if (res.status >= 500) {
       if (retriesLeft > 0) {
         // One retry, still through the limiter so it counts against the budget.
-        await Bun.sleep(500);
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
         return this.limiter.schedule(() => this.request(url, retriesLeft - 1));
       }
       throw new AirtableUnavailableError(`Airtable returned ${res.status}`, 10);

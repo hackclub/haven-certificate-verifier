@@ -26,9 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <hc-grid-paper size="32" className="flex-1">
+        <hc-grid-paper size="32" className="flex flex-1 flex-col">
           <Elements />
-          {children}
+          <div className="flex-1">{children}</div>
+          <hc-footer className="compact-footer" />
         </hc-grid-paper>
       </body>
     </html>

@@ -103,7 +103,7 @@ The cache and the per-visitor limit live in memory, so run **one** instance. Sev
 
 ## Ideas for contributors
 
-- Connect the Next.js frontend in the repo root: `lib/verify-id.ts` is still a stub, and it could call `/api/verify` with a name.
+- Connect the Next.js frontend in the repo root: `../lib/verify-certificate.ts` is still a stub, and it could call `/api/verify` with a name.
 - Shared limits and cache in Redis, to run more than one instance.
 - Verify by certificate ID or QR code as well as by name.
 - Structured logs and simple metrics (lookups, cache hits, 429s).

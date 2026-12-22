@@ -23,9 +23,9 @@ export default function Home() {
                       }
                   }}>
                 <hc-input
-                    label="Certificate ID"
-                    name="id"
-                    placeholder="Enter certificate ID"
+                    label="Name"
+                    name="name"
+                    placeholder="Enter the name on the certificate"
                     required
                     className="w-full"
                 />

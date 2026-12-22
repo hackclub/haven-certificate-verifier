@@ -1,26 +1,11 @@
 // Entry point: read config, wire the pieces together, start the server.
 
-import { AirtableClient } from "./airtable/client";
-import { RateLimiter } from "./airtable/rateLimiter";
 import { createApp } from "./app";
 import { ClientLimiter } from "./clientLimit";
 import { loadConfig } from "./config";
-import { normalizeName, validateName, Verifier } from "./verifier";
+import { verifier } from "./verifier-instance";
 
 const config = loadConfig();
-if (!config.airtable.token && process.env.NODE_ENV === "production") {
-  throw new Error("AIRTABLE_TOKEN and AIRTABLE_BASE_ID are required in production");
-}
-
-const verifier = config.airtable.token && config.airtable.baseId
-  ? new Verifier(
-      new AirtableClient(
-        { ...config.airtable, token: config.airtable.token, baseId: config.airtable.baseId },
-        new RateLimiter(config.airtable.requestsPerSecond, config.airtable.maxQueue),
-      ),
-      config.cache,
-    )
-  : createMockVerifier(process.env.DEV_VERIFIED_NAMES);
 
 if (!config.airtable.token) {
   console.log("Airtable credentials not set; using local mock mode (see DEV_VERIFIED_NAMES in backend/.env.example).");
@@ -44,20 +29,3 @@ const server = Bun.serve({
 });
 
 console.log(`Haven certificate verifier listening on ${server.url}`);
-
-function createMockVerifier(names: string | undefined): Pick<Verifier, "verify"> {
-  const verifiedNames = new Set(
-    (names || "Ada Lovelace,Alan Turing")
-      .split(",")
-      .map((name) => normalizeName(name))
-      .filter(Boolean),
-  );
-
-  return {
-    async verify(rawName) {
-      const name = validateName(rawName);
-      const match = verifiedNames.has(name);
-      return match ? { verified: true, name } : { verified: false };
-    },
-  };
-}

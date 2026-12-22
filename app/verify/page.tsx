@@ -1,36 +1,73 @@
-import {verifyId} from "@/lib/verify-id";
+import {verifyByName} from "@/lib/verify-certificate";
+import Link from "next/link";
 
 export default async function VerifyPage({searchParams,}:
-{ searchParams: Promise<{ id?: string }> }) {
+{ searchParams: Promise<{ name?: string }> }) {
 
-    const { id } = await searchParams
+    const { name } = await searchParams
 
-    if (id == null) {
-        return <p>Missing certificate ID.</p>
+    if (name == null) {
+        return <p>Missing name.</p>
     }
 
-    const result = await verifyId(id)
+    const result = await verifyByName(name)
 
     return (
-        <main>
-            <div className="ml-12 mt-12">
-                <hc-heading className={"content-center text-left"}>Certificate ID: {id}</hc-heading>
+        <main className="px-4 pt-12 sm:px-12">
+            <div className="max-w-3xl">
+                <hc-heading level={1} className="block text-left">
+                    Name: {name}
+                </hc-heading>
 
                 <div className="mt-2">
                     {result ? (
-                        <div>
+                        /*<div>
                             <hc-badge color="green">
                                 Verified
                             </hc-badge>
                             <hc-icon className={"ml-1"} glyph={"badge-check"} size={"24"} style={{color: "var(--hc-green)"}}></hc-icon>
-                        </div>
+                            <VerifiedDescription name={name}/>
+                        </div>*/
+                        <Verified name={name}/>
                     ) : (
-                        <hc-badge color="red">ID invalid</hc-badge>
+                        <Unverified name={name}/>
                     )}
                 </div>
             </div>
 
         </main>
+    )
+}
+
+function VerifiedDescription({ name }: { name: string }) {
+    return(
+        <p className="hc-lead">We certify that <hc-gradient-text>{name}</hc-gradient-text> is a Trusted Organizer within the Hack Club community.</p>
+    )
+}
+
+function Verified({name}:{name: string}){
+    return(
+        <hc-callout tone="tip" heading={`Trusted Organizer status verified!`}>
+            We certify that {" "}
+            <hc-gradient-text>{name}</hc-gradient-text>
+            {" "} is a Trusted Organizer within the Hack Club community.
+        </hc-callout>
+    )
+}
+
+function Unverified({ name }: { name: string }) {
+    return(
+        <hc-callout tone="danger" heading={`${name} is not a Trusted Organizer`}>
+            <hc-gradient-text>{name}</hc-gradient-text> is not in our system.
+            If you think that this was a mistake, contact {" "}
+            <Link href={"https://hackclub.enterprise.slack.com/archives/D0CTNPMBSK0"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+            >
+                barnav
+            </Link>
+            {" "} for help
+        </hc-callout>
     )
 }
 
