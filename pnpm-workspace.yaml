@@ -2,7 +2,12 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
+minimumReleaseAgeExclude:
+  - "@hackclub/components@2.1.0"
+  - "@hackclub/tokens@2.1.0"
+  - "@hackclub/theme@2.1.0"
+
 overrides:
-  "@hackclub/tokens": "2.0.0"
-  "@hackclub/components": "2.0.0"
-  "@hackclub/css-base": "2.0.0"
+  "@hackclub/tokens": "2.1.0"
+  "@hackclub/components": "2.1.0"
+  "@hackclub/css-base": "2.1.0"

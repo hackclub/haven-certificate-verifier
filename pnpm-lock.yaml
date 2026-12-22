@@ -182,17 +182,17 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@hackclub/tokens': 2.0.0
-  '@hackclub/components': 2.0.0
-  '@hackclub/css-base': 2.0.0
+  '@hackclub/tokens': 2.1.0
+  '@hackclub/components': 2.1.0
+  '@hackclub/css-base': 2.1.0
 
 importers:
 
   .:
     dependencies:
       '@hackclub/theme':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: 2.1.0
+        version: 2.1.0
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.21)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -346,14 +346,14 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@hackclub/components@2.0.0':
-    resolution: {integrity: sha512-0tx8CUSkxQVJLksGOmVz3NdcRofPIytBtwWhgvTofLTa8bwJENMpePVNg8trT91D6Pn7Nm8PAOnwO+7TQBnbBg==}
+  '@hackclub/components@2.1.0':
+    resolution: {integrity: sha512-LTXB/Cq+wZpjfHo42eWbgDRdpNho3vSLjL/AkURRqwuST8lC73tPrLhGa2Nnd0Hdp/p5CEWMLLCxQ7DTXL4Xyg==}
 
-  '@hackclub/theme@2.0.0':
-    resolution: {integrity: sha512-msjUT/WqObMotXadRbMWwe5jaIWa4Vv6w+vIatRa15fsXkpTMbvEGJd2XKtbLTShDAucinEt/yy1rItdPCkkZw==}
+  '@hackclub/theme@2.1.0':
+    resolution: {integrity: sha512-YT2RwmOKOzUpl4LC5WyDI+oeD04sJOxUFQ5C5Pie7zJhbHl8tVeAbvnYTGrl0K2eRZ+TgthYLvQgOWcEln4W9w==}
 
-  '@hackclub/tokens@2.0.0':
-    resolution: {integrity: sha512-UmkGGg6GmXe1jDPKYHq7k9sb8P33vRJkS3fcUEdz09w8fSSCKFz6nt820KxoZe6RDZxNkraWFgB+x5VlJsm3Rg==}
+  '@hackclub/tokens@2.1.0':
+    resolution: {integrity: sha512-JNaVOnMB8TOaiNKN8qh5crJ/XhRtp8c1lF3maL4eie0ed5KdKjkVTZBc+cqPZg04YA5jWRXkKq/Yorbfd8HmDA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2383,17 +2383,17 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hackclub/components@2.0.0':
+  '@hackclub/components@2.1.0':
     dependencies:
-      '@hackclub/tokens': 2.0.0
+      '@hackclub/tokens': 2.1.0
       lit: 3.3.3
 
-  '@hackclub/theme@2.0.0':
+  '@hackclub/theme@2.1.0':
     dependencies:
-      '@hackclub/components': 2.0.0
-      '@hackclub/tokens': 2.0.0
+      '@hackclub/components': 2.1.0
+      '@hackclub/tokens': 2.1.0
 
-  '@hackclub/tokens@2.0.0': {}
+  '@hackclub/tokens@2.1.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
