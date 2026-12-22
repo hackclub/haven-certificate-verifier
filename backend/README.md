@@ -15,7 +15,7 @@ So to add a new batch, tick **Is Trusted Organizer** on each event's PoC. Their 
 
 ## Quick start
 
-You need [Bun](https://bun.sh) 1.3 or newer.
+You need [Bun](https://bun.sh) 1.3 or newer. For local development, Airtable credentials are optional: without them, the API uses a local mock that verifies Ada Lovelace and Alan Turing. Set `DEV_VERIFIED_NAMES` in `.env` to change those names. Add both Airtable values to `.env` to use the real base.
 
 ```sh
 bun install

@@ -2,19 +2,15 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Install [Bun](https://bun.sh) 1.3 or newer for the backend, then run both development servers:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+`pnpm dev` runs the Next.js app at [http://localhost:3000](http://localhost:3000) and the Bun backend at [http://127.0.0.1:3001](http://127.0.0.1:3001). Without Airtable credentials, the backend uses a local mock that verifies Ada Lovelace and Alan Turing; `backend/.env.example` explains how to customize the mock or connect a real base. Set `BACKEND_PORT` to change the backend's development port.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

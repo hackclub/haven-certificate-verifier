@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -24,5 +24,10 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@12.28.0"
+  "packageManager": "pnpm@12.28.0",
+  "overrides": {
+    "@hackclub/tokens": "2.0.0",
+    "@hackclub/components": "2.0.0",
+    "@hackclub/css-base": "2.0.0"
+  }
 }

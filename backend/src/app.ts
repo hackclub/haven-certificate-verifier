@@ -12,7 +12,7 @@ import type { ClientLimiter } from "./clientLimit";
 import { InvalidNameError, type Verifier } from "./verifier";
 
 export interface AppDeps {
-  verifier: Verifier;
+  verifier: Pick<Verifier, "verify">;
   clientLimiter: ClientLimiter;
   corsOrigin: string;
   log?: (message: string) => void;

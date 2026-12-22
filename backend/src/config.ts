@@ -6,8 +6,8 @@ export interface Config {
   hostname: string;
 
   airtable: {
-    token: string;
-    baseId: string;
+    token?: string;
+    baseId?: string;
     requestsPerSecond: number; // Airtable allows 5/s per base; stay under it
     maxQueue: number; // lookups allowed to wait for a slot before we answer 503
     timeoutMs: number;
@@ -28,12 +28,6 @@ export interface Config {
   corsOrigin: string; // "*" or a comma-separated list of origins
 }
 
-function required(env: Record<string, string | undefined>, key: string): string {
-  const value = env[key]?.trim();
-  if (!value) throw new Error(`Missing required environment variable ${key} (see .env.example)`);
-  return value;
-}
-
 function num(env: Record<string, string | undefined>, key: string, fallback: number): number {
   const raw = env[key]?.trim();
   if (!raw) return fallback;
@@ -43,13 +37,19 @@ function num(env: Record<string, string | undefined>, key: string, fallback: num
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+  const token = env.AIRTABLE_TOKEN?.trim();
+  const baseId = env.AIRTABLE_BASE_ID?.trim();
+  if (Boolean(token) !== Boolean(baseId)) {
+    throw new Error("Set both AIRTABLE_TOKEN and AIRTABLE_BASE_ID, or leave both empty for local mock mode");
+  }
+
   return {
     port: num(env, "PORT", 3000),
     hostname: env.HOST?.trim() || "127.0.0.1",
 
     airtable: {
-      token: required(env, "AIRTABLE_TOKEN"),
-      baseId: required(env, "AIRTABLE_BASE_ID"),
+      token,
+      baseId,
       requestsPerSecond: Math.min(num(env, "AIRTABLE_REQUESTS_PER_SECOND", 4), 5),
       maxQueue: num(env, "AIRTABLE_MAX_QUEUE", 50),
       timeoutMs: num(env, "AIRTABLE_TIMEOUT_MS", 10_000),
