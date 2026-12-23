@@ -1,3 +1,6 @@
+import { isIP } from "node:net";
+import { headers } from "next/headers";
+
 export class VerificationUnavailableError extends Error {}
 export class InvalidVerificationNameError extends Error {}
 
@@ -9,10 +12,18 @@ export async function verifyByName(name: string): Promise<boolean> {
 
   if (!baseUrl) throw new VerificationUnavailableError("BACKEND_API_URL is not configured");
 
+  const incoming = await headers();
+  const visitorIp = incoming.get("x-forwarded-for")?.split(",")[0]?.trim();
+  // TODO(@barnav): Have Orchard overwrite untrusted X-Forwarded-For values
+  // and ensure the internal backend trusts the frontend proxy's visitor IP.
+
   try {
     const response = await fetch(new URL("/api/verify", baseUrl), {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(visitorIp && isIP(visitorIp) ? { "x-forwarded-for": visitorIp } : {}),
+      },
       body: JSON.stringify({ name }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
