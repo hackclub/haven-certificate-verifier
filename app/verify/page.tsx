@@ -50,17 +50,11 @@ export default async function VerifyPage({searchParams,}:
     )
 }
 
-function VerifiedDescription({ name }: { name: string }) {
-    return(
-        <p className="hc-lead">We certify that <hc-gradient-text>{name}</hc-gradient-text> is a Trusted Organizer within the Hack Club community.</p>
-    )
-}
-
 function Verified({name}:{name: string}){
 
     const url = getLinkedInCertificateUrl({
         //certId: name,
-        certUrl: `https://verifier.haven.hackclub.com//verify?name=${encodeURIComponent(name)}`,
+        certUrl: `https://verifier.haven.hackclub.com/verify?name=${encodeURIComponent(name)}`,
         issueYear: 2026,
         issueMonth: 12,
     });
